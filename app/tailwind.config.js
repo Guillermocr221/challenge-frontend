@@ -40,7 +40,8 @@ module.exports = {
         "b2-app": ["14px", { lineHeight: "14px" }],
         "b3-app": ["12px", { lineHeight: "12px" }],
         "h2-app": ["20px", { lineHeight: "20px" }],
-        body2: ["14px", { lineHeight: "20px" }]
+        body2: ["14px", { lineHeight: "20px" }],
+        body3: ["12px", { lineHeight: "12px" }],
       },
       spacing: {
         gutter: "24px",

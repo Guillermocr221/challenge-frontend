@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { HOME_ROUTE } from "@/utils/routes";
 
 export default function RegistrationSuccessScreen() {
   const { name } = useLocalSearchParams<{ name?: string }>();
@@ -40,7 +41,7 @@ export default function RegistrationSuccessScreen() {
       </View>
 
       <View className="px-gutter pb-gutter">
-        <Button title="CONTINUAR" onPress={() => router.replace("/")} />
+        <Button title="CONTINUAR" onPress={() => router.replace(HOME_ROUTE)} />
       </View>
     </SafeAreaView>
   );

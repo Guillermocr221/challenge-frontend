@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { Logo } from "@/components/ui/Logo";
 import { Text } from "@/components/ui/Text";
 import { useSessionStore } from "@/store/session";
+import { HOME_ROUTE } from "@/utils/routes";
 import { loginSchema, type LoginForm } from "@/utils/validation";
 
 export default function LoginScreen() {
@@ -33,7 +34,7 @@ export default function LoginScreen() {
 
   async function onSubmit(values: LoginForm) {
     const success = await signIn(values);
-    if (success) router.replace("/");
+    if (success) router.replace(HOME_ROUTE);
   }
 
   const isLoading = status === "loading";
@@ -114,12 +115,20 @@ export default function LoginScreen() {
             onPress={() => handleSubmit(onSubmit)()}
           />
 
-          <Text variant="b2-app/regular" className="text-center text-secondary">
-            ¿No tienes cuenta?{" "}
-            <Text variant="b2-app/medium" className="text-secondary underline">
-              Regístrate aquí
+          <Pressable
+            onPress={() => router.push("/completa-tus-datos")}
+            hitSlop={8}
+          >
+            <Text
+              variant="b2-app/regular"
+              className="text-center text-secondary"
+            >
+              ¿No tienes cuenta?{" "}
+              <Text variant="b2-app/medium" className="text-secondary underline">
+                Regístrate aquí
+              </Text>
             </Text>
-          </Text>
+          </Pressable>
         </View>
       </ScrollView>
 

@@ -11,6 +11,8 @@ const variants = {
   "b2-app/medium": "font-montserrat-medium text-b2-app",
   "body2/regular": "font-montserrat text-body2",
   "body2/medium": "font-montserrat-medium text-body2",
+  "body3/regular": "font-montserrat text-body3",
+  "body3/medium": "font-montserrat-medium text-body3",
   "h2-app/semibold": "font-montserrat-semibold text-h2-app",
 } as const;
 
