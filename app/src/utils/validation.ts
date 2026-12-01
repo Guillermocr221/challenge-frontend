@@ -1,4 +1,4 @@
-import { mixed, object, string, type InferType, type ObjectSchema } from "yup";
+import { boolean, mixed, object, string, type InferType, type ObjectSchema } from "yup";
 import { documentTypes, type DocumentType, type User } from "@/types/domain";
 
 const email = string()
@@ -39,6 +39,15 @@ const documentNumber = string()
     }
   });
 
+function isAdult(date: Date) {
+  const today = new Date();
+  const monthDifference = today.getMonth() - date.getUTCMonth();
+  const birthdayPending =
+    monthDifference < 0 || (monthDifference === 0 && today.getDate() < date.getUTCDate());
+  const age = today.getFullYear() - date.getUTCFullYear() - Number(birthdayPending);
+  return age >= 18;
+}
+
 // Use a date-only value (YYYY-MM-DD) to avoid shifting birthdays across time zones.
 const birthDate = string()
   .trim()
@@ -51,12 +60,7 @@ const birthDate = string()
       return this.createError({ message: "Ingresa una fecha de nacimiento válida." });
     }
 
-    const today = new Date();
-    const monthDifference = today.getMonth() - date.getUTCMonth();
-    const birthdayPending = monthDifference < 0 || (monthDifference === 0 && today.getDate() < date.getUTCDate());
-    const age = today.getFullYear() - date.getUTCFullYear() - Number(birthdayPending);
-
-    return age >= 18 || this.createError({ message: "Debes tener al menos 18 años." });
+    return isAdult(date) || this.createError({ message: "Debes tener al menos 18 años." });
   });
 
 export const personalDataSchema = object({
@@ -76,3 +80,51 @@ export const personalDataSchema = object({
 
 export type LoginForm = InferType<typeof loginSchema>;
 export type PersonalDataForm = InferType<typeof personalDataSchema>;
+
+// La pantalla "Completa tus datos" pide el nombre en un solo campo y la fecha
+// como DD/MM/AAAA, por eso tiene su propio esquema.
+const birthDateDdMmYyyy = string()
+  .trim()
+  .required("Ingresa tu fecha de nacimiento.")
+  .test("adult-birth-date", function (value) {
+    if (!value) return true;
+
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+    if (!match) {
+      return this.createError({ message: "Usa el formato DD/MM/AAAA." });
+    }
+
+    const [, day, month, year] = match;
+    const date = new Date(`${year}-${month}-${day}T00:00:00Z`);
+    const isRealDate =
+      !Number.isNaN(date.getTime()) &&
+      date.toISOString().slice(0, 10) === `${year}-${month}-${day}`;
+
+    if (!isRealDate) {
+      return this.createError({ message: "Ingresa una fecha de nacimiento válida." });
+    }
+
+    return isAdult(date) || this.createError({ message: "Debes tener al menos 18 años." });
+  });
+
+export const personalDataFormSchema = object({
+  fullName: name.required("Ingresa tus nombres y apellidos."),
+  documentType: mixed<DocumentType>()
+    .oneOf(documentTypes, "Selecciona un tipo de documento válido.")
+    .required("Selecciona el tipo de documento."),
+  documentNumber,
+  phone: string()
+    .trim()
+    .required("Ingresa tu número de celular.")
+    .matches(/^\d{9}$/, { message: "El celular debe tener 9 dígitos.", excludeEmptyString: true }),
+  birthDate: birthDateDdMmYyyy,
+  previousExchange: string().trim().default(""),
+  acceptTerms: boolean()
+    .oneOf([true], "Debes aceptar los términos y condiciones.")
+    .required(),
+  acceptPrivacy: boolean()
+    .oneOf([true], "Debes aceptar la política de tratamiento de datos.")
+    .required(),
+});
+
+export type PersonalDataFormValues = InferType<typeof personalDataFormSchema>;

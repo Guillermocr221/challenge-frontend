@@ -22,7 +22,7 @@ export function Highlight({
 
   return (
     <View
-      className={`w-[340px] min-h-[69px] rounded-[8px] p-[12px] gap-[12px] flex-row items-center ${containerStyle} ${className}`}
+      className={`w-full min-h-[69px] rounded-[8px] p-[12px] gap-[12px] flex-row items-center ${containerStyle} ${className}`}
       {...props}
     >
       {/* Wrapper con text-* para heredar el token de color al ícono sin hardcodear hex */}

@@ -7,6 +7,8 @@ interface CheckboxProps extends Omit<PressableProps, 'onPress'> {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label?: string;
+  /** Alternativa a `label` cuando el texto lleva enlaces o negritas. */
+  children?: React.ReactNode;
   disabled?: boolean;
   className?: string;
 }
@@ -15,6 +17,7 @@ export function Checkbox({
   checked,
   onChange,
   label,
+  children,
   disabled = false,
   className = '',
   ...props
@@ -43,11 +46,12 @@ export function Checkbox({
         {checked && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
       </View>
 
-      {label && (
-        <Text variant="b3-app/medium" className="text-gray-60">
-          {label}
-        </Text>
-      )}
+      {children ??
+        (label ? (
+          <Text variant="b3-app/medium" className="text-gray-60">
+            {label}
+          </Text>
+        ) : null)}
     </Pressable>
   );
 }
