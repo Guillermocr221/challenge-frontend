@@ -1,21 +1,42 @@
-import { Pressable, Text, type PressableProps } from "react-native";
+import { Pressable, PressableProps } from 'react-native';
+import { Text } from "@/components/ui/Text";
 
-export interface ButtonProps extends Omit<PressableProps, "children"> {
-  label: string;
+interface ButtonProps extends PressableProps {
+  title: string;
+  variant?: 'default' | 'lighter' | 'secondary';
+  className?: string;
 }
 
-export function Button({ label, disabled, className = "", ...props }: ButtonProps) {
-  const background = disabled ? "bg-brand-disabled" : "bg-brand active:bg-brand-pressed";
+export function Button({
+  title,
+  variant = 'default',
+  disabled = false,
+  className = '',
+  ...props
+}: ButtonProps) {
+  // Si está deshabilitado o se pide explícitamente la variante 'lighter'
+  const isLighter = variant === 'lighter' || disabled;
+
+  const containerStyles = isLighter
+    ? 'bg-primary-lighter'
+    : 'bg-primary ';
+
+  const textStyles = isLighter
+    ? 'text-gray-60'
+    : 'text-secondary';
 
   return (
     <Pressable
-      {...props}
-      accessibilityRole="button"
-      accessibilityState={{ ...props.accessibilityState, disabled: Boolean(disabled) }}
       disabled={disabled}
-      className={`min-h-control items-center justify-center rounded-control border-2 border-transparent px-4 py-2 focus:border-focus ${background} ${className}`}
+      className={`w-full py-4 px-6 rounded-xl items-center justify-center ${containerStyles} ${className}`}
+      {...props}
     >
-      <Text className="text-center font-body text-body font-semibold text-ink">{label}</Text>
+      <Text
+        variant="b2-app/medium"
+        className={`uppercase tracking-wider ${textStyles}`}
+      >
+        {title}
+      </Text>
     </Pressable>
   );
 }

@@ -8,26 +8,39 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: "#00E2C0",
-        "brand-pressed": "#00CBAE",
-        "brand-disabled": "#B5F2E4",
-        ink: "#060F26",
-        muted: "#475569",
-        surface: "#FFFFFF",
-        "surface-muted": "#F3F5F8",
-        outline: "#8B95A5",
-        focus: "#067668",
-        info: "#E4F3FF",
-        danger: "#B42318",
+        primary:{DEFAULT: "#00E3C2", ultralight:"#B2E7DF", lighter: "#B2E7DF"},
+        secondary:{DEFAULT:"#060F26", light:"#2D313D", lighter:"#606B89"},
+        gray:{
+          10: "#F6F6F9",
+          20: "#EFF0F6",
+          21: "#EEEDED",
+          25: "#E0E0E0",
+          40: "#A7A7A7",
+          60: "#686868"
+        },
+        success: { DEFAULT: "#05BE50", light: "#D9FFE8" },
+        warning: { DEFAULT: "#FF3D4A", light: "#F1E1E4" },
+        informative: { DEFAULT: "#453DD3", lighter: "#D2E9FF", ultralight: "#E8EEF4", dark: "#082774" },
+        brown: { DEFAULT: "#A67C52", lighter: "#F9F0E9", dark: "#7B3F0A"},
+        azulkambista: "#060F26",
+        tertiary: "#2DB4FF"
       },
       fontFamily: {
-        body: platformSelect({ android: "sans-serif", ios: "System", default: "system-ui" }),
+        montserrat: ["Montserrat_400Regular"],
+        "montserrat-medium": ["Montserrat_500Medium"],
+        "montserrat-semibold": ["Montserrat_600SemiBold"],
+        "montserrat-bold": ["Montserrat_700Bold"],
       },
       fontSize: {
         title: ["24px", "32px"],
         body: ["16px", "24px"],
         label: ["14px", "20px"],
         caption: ["12px", "16px"],
+        "b1-app": ["16px", { lineHeight: "20px" }],
+        "b2-app": ["14px", { lineHeight: "14px" }],
+        "b3-app": ["12px", { lineHeight: "12px" }],
+        "h2-app": ["20px", { lineHeight: "20px" }],
+        body2: ["14px", { lineHeight: "20px" }]
       },
       spacing: {
         gutter: "24px",
