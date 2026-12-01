@@ -29,8 +29,8 @@ export function Select({
   const [open, setOpen] = useState(false);
   const { bottom } = useSafeAreaInsets();
   const selectedOption = options.find((option) => option.id === value);
-  const border = error ? "border-danger" : "border-outline focus:border-focus";
-  const background = disabled ? "bg-surface-muted" : "bg-surface";
+  const border = error ? "border-warning" : "border-gray-25 focus:border-secondary";
+  const background = disabled ? "bg-gray-10" : "bg-white";
 
   function close() {
     setOpen(false);
@@ -38,7 +38,7 @@ export function Select({
 
   return (
     <View className="gap-1.5">
-      <Text className="font-body text-label font-medium text-ink">{label}</Text>
+      <Text className="font-montserrat text-b2-app font-medium text-ink">{label}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={selectedOption ? `${label}, ${selectedOption.name}` : label}
@@ -48,13 +48,13 @@ export function Select({
         onPress={() => setOpen(true)}
         className={`min-h-control flex-row items-center justify-between gap-3 rounded-control border px-3 py-2 ${border} ${background}`}
       >
-        <Text className={`flex-1 font-body text-body ${selectedOption ? "text-ink" : "text-muted"}`}>
+        <Text className={`flex-1 font-montserrat text-body ${selectedOption ? "text-ink" : "text-muted"}`}>
           {selectedOption?.name ?? placeholder}
         </Text>
         <View accessible={false} className="mb-1 h-2 w-2 rotate-45 border-b-2 border-r-2 border-ink" />
       </Pressable>
       {error ? (
-        <Text accessibilityLiveRegion="polite" className="font-body text-caption text-danger">
+        <Text accessibilityLiveRegion="polite" className="font-montserrat text-b3-app text-warning">
           {error}
         </Text>
       ) : null}
@@ -64,19 +64,19 @@ export function Select({
           <Pressable accessible={false} onPress={close} className="absolute inset-0 bg-ink/60" />
           <View
             accessibilityViewIsModal
-            className="max-h-[75%] rounded-t-card bg-surface"
+            className="max-h-[75%] rounded-t-card bg-white"
             style={{ paddingBottom: Math.max(bottom, 16) }}
           >
             <View className="flex-row items-center justify-between gap-3 px-gutter pt-3">
-              <Text accessibilityRole="header" className="flex-1 font-body text-title font-semibold text-ink">
+              <Text accessibilityRole="header" className="flex-1 font-montserrat text-title font-semibold text-ink">
                 {label}
               </Text>
               <Pressable
                 accessibilityRole="button"
                 onPress={close}
-                className="min-h-control justify-center rounded-control border border-transparent px-2 focus:border-focus"
+                className="min-h-control justify-center rounded-control border border-transparent px-2 focus:border-secondary"
               >
-                <Text className="font-body text-label font-semibold text-focus">Cerrar</Text>
+                <Text className="font-montserrat text-b2-app font-semibold text-tertiary">Cerrar</Text>
               </Pressable>
             </View>
             <FlatList
@@ -85,7 +85,7 @@ export function Select({
               keyExtractor={(option) => option.id}
               extraData={value}
               ListEmptyComponent={
-                <Text className="px-gutter py-3 font-body text-body text-muted">
+                <Text className="px-gutter py-3 font-montserrat text-body text-muted">
                   No hay opciones disponibles.
                 </Text>
               }
@@ -100,9 +100,9 @@ export function Select({
                       close();
                       onValueChange(item.id);
                     }}
-                    className={`min-h-control justify-center border border-transparent px-gutter py-2 active:bg-brand-disabled focus:border-focus ${selected ? "bg-brand-disabled" : "bg-surface"}`}
+                    className={`min-h-control justify-center border border-transparent px-gutter py-2 active:bg-gray-20 focus:border-secondary ${selected ? "bg-gray-20" : "bg-white"}`}
                   >
-                    <Text className={`font-body text-body text-ink ${selected ? "font-semibold" : ""}`}>
+                    <Text className={`font-montserrat text-body text-ink ${selected ? "font-semibold" : ""}`}>
                       {item.name}
                     </Text>
                   </Pressable>
