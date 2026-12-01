@@ -2,7 +2,7 @@ import { create } from "zustand";
 import * as authService from "@/services/auth";
 import type { APIError } from "@/types/api";
 import type { User } from "@/types/domain";
-import type { LoginForm } from "@/utils/validation";
+import type { LoginForm, PersonalDataFormValues } from "@/utils/validation";
 import { toApiError } from "@/utils/apiError";
 
 type SessionStatus = "idle" | "loading";
@@ -15,6 +15,8 @@ interface SessionState {
   error: APIError | null;
   isAuthenticated: () => boolean;
   signIn: (credentials: LoginForm) => Promise<boolean>;
+  /** Registra los datos personales. Devuelve el APIError si el servicio falla. */
+  signUp: (values: PersonalDataFormValues) => Promise<APIError | null>;
   signOut: () => Promise<void>;
   clearError: () => void;
 }
@@ -36,6 +38,19 @@ export const useSessionStore = create<SessionState>((set, get) => ({
     } catch (error) {
       set({ status: "idle", error: toApiError(error) });
       return false;
+    }
+  },
+
+  signUp: async (values) => {
+    set({ status: "loading" });
+    try {
+      const { token, user } = await authService.register(values, get().user?.email);
+      set({ token, user, status: "idle", error: null });
+      return null;
+    } catch (error) {
+      const apiError = toApiError(error);
+      set({ status: "idle" });
+      return apiError;
     }
   },
 

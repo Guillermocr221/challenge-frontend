@@ -10,9 +10,12 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Highlight } from "@/components/ui/Highlight";
 import { Input } from "@/components/ui/Input";
+import { ErrorSheet } from "@/components/ui/ErrorSheet";
 import { Picker } from "@/components/ui/Picker";
 import type { SelectOption } from "@/components/ui/Select";
 import { Text } from "@/components/ui/Text";
+import { useSessionStore } from "@/store/session";
+import type { APIError } from "@/types/api";
 import { documentTypes } from "@/types/domain";
 import {
   personalDataFormSchema,
@@ -69,10 +72,16 @@ export default function PersonalDataScreen() {
   const [openPicker, setOpenPicker] = useState<"document" | "previous" | null>(
     null,
   );
+  /** Errores sin campo asociado: se muestran en el ErrorSheet global. */
+  const [globalError, setGlobalError] = useState<APIError | null>(null);
+
+  const signUp = useSessionStore((state) => state.signUp);
+  const isLoading = useSessionStore((state) => state.status === "loading");
 
   const {
     control,
     handleSubmit,
+    setError,
     watch,
     formState: { errors, isValid },
   } = useForm<PersonalDataFormValues>({
@@ -91,12 +100,28 @@ export default function PersonalDataScreen() {
 
   const fullName = watch("fullName");
 
-  function onSubmit() {
-    // El servicio mock de registro llega en N19; por ahora solo navega.
-    router.push({
-      pathname: "/registro-exitoso",
-      params: { name: fullName.trim().split(" ")[0] ?? "" },
-    });
+  async function onSubmit(values: PersonalDataFormValues) {
+    const apiError = await signUp(values);
+
+    if (!apiError) {
+      router.replace({
+        pathname: "/registro-exitoso",
+        params: { name: fullName.trim().split(" ")[0] ?? "" },
+      });
+      return;
+    }
+
+    // Los errores con campo conocido se pintan en el input correspondiente.
+    switch (apiError.data.name) {
+      case "DUPLICATE_DNI":
+        setError("documentNumber", { message: apiError.data.message });
+        break;
+      case "INVALID_PHONE":
+        setError("phone", { message: apiError.data.message });
+        break;
+      default:
+        setGlobalError(apiError);
+    }
   }
 
   return (
@@ -176,6 +201,7 @@ export default function PersonalDataScreen() {
                       value={value}
                       onChangeText={onChange}
                       onBlur={onBlur}
+                      error={errors.documentNumber?.message}
                       autoCapitalize="characters"
                     />
                   </View>
@@ -183,9 +209,9 @@ export default function PersonalDataScreen() {
               />
             </View>
 
-            {(errors.documentType?.message ?? errors.documentNumber?.message) && (
+            {errors.documentType?.message && (
               <Text variant="b3-app/semibold" className="text-warning">
-                {errors.documentType?.message ?? errors.documentNumber?.message}
+                {errors.documentType.message}
               </Text>
             )}
           </View>
@@ -298,13 +324,20 @@ export default function PersonalDataScreen() {
           </View>
 
           <Button
-            title="REGISTRARME"
-            disabled={!isValid}
+            title={isLoading ? "REGISTRANDO..." : "REGISTRARME"}
+            disabled={!isValid || isLoading}
             onPress={() => handleSubmit(onSubmit)()}
             className="mt-[16px]"
           />
         </View>
       </ScrollView>
+
+      <ErrorSheet
+        visible={Boolean(globalError)}
+        title={globalError?.data.title}
+        message={globalError?.data.message}
+        onClose={() => setGlobalError(null)}
+      />
 
       {/* Pickers */}
       <Controller

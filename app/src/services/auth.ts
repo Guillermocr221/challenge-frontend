@@ -1,5 +1,5 @@
 import type { User } from "@/types/domain";
-import type { LoginForm } from "@/utils/validation";
+import type { LoginForm, PersonalDataFormValues } from "@/utils/validation";
 import { createApiError } from "@/utils/apiError";
 
 export interface Session {
@@ -54,4 +54,56 @@ export async function login({ email, password }: LoginForm): Promise<Session> {
 /** Simula POST /auth/logout. */
 export async function logout(): Promise<void> {
   await delay(200);
+}
+
+const DUPLICATE_DNI = createApiError(
+  "DUPLICATE_DNI",
+  "DNI en uso",
+  "El número de documento registrado ya está en uso.",
+);
+
+const INVALID_PHONE = createApiError(
+  "INVALID_PHONE",
+  "Celular inválido",
+  "El número de celular registrado no es válido.",
+);
+
+/** Documentos y celulares que el reto pide rechazar. */
+const TAKEN_DOCUMENT_NUMBER = "12345678";
+const INVALID_PHONE_NUMBER = "999999999";
+
+/** DD/MM/AAAA -> AAAA-MM-DD */
+function toIsoDate(value: string) {
+  const [day, month, year] = value.split("/");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Simula POST /auth/register.
+ * Rechaza con un APIError igual que el servicio real del reto.
+ */
+export async function register(
+  values: PersonalDataFormValues,
+  email = "",
+): Promise<Session> {
+  await delay(NETWORK_DELAY_MS);
+
+  if (values.documentNumber === TAKEN_DOCUMENT_NUMBER) throw DUPLICATE_DNI;
+  if (values.phone === INVALID_PHONE_NUMBER) throw INVALID_PHONE;
+
+  const [firstName = "", ...rest] = values.fullName.trim().split(/ +/);
+
+  return {
+    token: `mock-token-${Date.now()}`,
+    user: {
+      id: `usr_${Date.now()}`,
+      email,
+      firstName,
+      lastName: rest.join(" "),
+      documentType: values.documentType,
+      documentNumber: values.documentNumber,
+      phone: values.phone,
+      birthDate: toIsoDate(values.birthDate),
+    },
+  };
 }
