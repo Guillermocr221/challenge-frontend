@@ -3,6 +3,7 @@ import {
   Montserrat_500Medium,
   Montserrat_600SemiBold,
   Montserrat_700Bold,
+  Montserrat_900Black,
   useFonts,
 } from "@expo-google-fonts/montserrat";
 import { Stack, useRouter, useSegments } from "expo-router";
@@ -42,6 +43,7 @@ export default function RootLayout() {
     Montserrat_500Medium,
     Montserrat_600SemiBold,
     Montserrat_700Bold,
+    Montserrat_900Black,
   });
 
   useSessionGuard(loaded);

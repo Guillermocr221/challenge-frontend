@@ -3,10 +3,12 @@ import { Text as RNText, TextProps } from "react-native";
 const variants = {
   "b1-app/regular": "font-montserrat text-b1-app",
   "b1-app/medium": "font-montserrat-medium text-b1-app",
+  "b1-app/black": "font-montserrat-black text-b1-app",
   "b1-app/semibold": "font-montserrat-semibold text-b1-app",
   "b3-app/regular": "font-montserrat text-b3-app",
   "b3-app/medium": "font-montserrat-medium text-b3-app",
   "b3-app/semibold": "font-montserrat-semibold text-b3-app",
+  "b3-app/bold": "font-montserrat-bold text-b3-app",
   "b2-app/regular": "font-montserrat text-b2-app",
   "b2-app/medium": "font-montserrat-medium text-b2-app",
   "body2/regular": "font-montserrat text-body2",

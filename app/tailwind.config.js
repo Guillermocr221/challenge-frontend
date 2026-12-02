@@ -30,6 +30,7 @@ module.exports = {
         "montserrat-medium": ["Montserrat_500Medium"],
         "montserrat-semibold": ["Montserrat_600SemiBold"],
         "montserrat-bold": ["Montserrat_700Bold"],
+        "montserrat-black": ["Montserrat_900Black"],
       },
       fontSize: {
         title: ["24px", "32px"],
