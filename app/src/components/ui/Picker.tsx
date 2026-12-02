@@ -56,7 +56,7 @@ export function Picker({
               onPress={() => draft && onConfirm(draft)}
             >
               <Text
-                variant="b1-app/regular"
+                variant="b1-app/semibold"
                 className={`text-tertiary ${draft ? '' : 'opacity-40'}`}
               >
                 {confirmLabel}
@@ -64,7 +64,7 @@ export function Picker({
             </Pressable>
 
             <Pressable hitSlop={8} onPress={onCancel}>
-              <Text variant="b1-app/regular" className="text-tertiary">
+              <Text variant="b1-app/semibold" className="text-tertiary">
                 {cancelLabel}
               </Text>
             </Pressable>
@@ -90,7 +90,7 @@ export function Picker({
                   style={{ height: ROW_HEIGHT }}
                 >
                   <Text
-                    variant={isSelected ? 'b1-app/regular' : 'b2-app/regular'}
+                    variant={isSelected ? 'h2-app/semibold' : 'b2-app/semibold'}
                     className={isSelected ? 'text-gray-60' : 'text-gray-40'}
                     numberOfLines={1}
                   >

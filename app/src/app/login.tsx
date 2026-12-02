@@ -2,12 +2,13 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ErrorSheet } from "@/components/ui/ErrorSheet";
+import { FormScrollView } from "@/components/ui/FormScrollView";
 import { Input } from "@/components/ui/Input";
 import { Logo } from "@/components/ui/Logo";
 import { Text } from "@/components/ui/Text";
@@ -41,10 +42,7 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <ScrollView
-        contentContainerClassName="flex-grow px-gutter pb-gutter"
-        keyboardShouldPersistTaps="handled"
-      >
+      <FormScrollView contentContainerClassName="flex-grow px-gutter pb-gutter">
         <View className="items-center pt-[48px]">
           <Logo />
         </View>
@@ -130,7 +128,7 @@ export default function LoginScreen() {
             </Text>
           </Pressable>
         </View>
-      </ScrollView>
+      </FormScrollView>
 
       <ErrorSheet
         visible={Boolean(error)}

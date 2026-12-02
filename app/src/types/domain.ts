@@ -14,11 +14,23 @@ export interface User {
   birthDate: string;
 }
 
+export const accountTypes = ["savings", "checking"] as const;
+export type AccountType = (typeof accountTypes)[number];
+
 export interface BankAccount {
   id: string;
   bankId: string;
-  type: "savings" | "checking";
+  /** Nombre que el usuario le pone a la cuenta ("Mi sueldo"). */
+  alias: string;
+  type: AccountType;
+  currency: Currency;
   accountNumber: string;
+}
+
+export interface Bank {
+  id: string;
+  name: string;
+  alias: string;
 }
 
 export interface Transaction {
@@ -33,4 +45,9 @@ export interface Transaction {
   sourceOfFundsId: string;
   voucherUri: string;
   status: "pending" | "completed";
+  /** Código de seguimiento que Kambista entrega al crear la operación. */
+  code: string;
+  estimatedWait: string;
+  coupon: string | null;
+  createdAt: string;
 }

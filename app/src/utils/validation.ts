@@ -1,5 +1,6 @@
 import { boolean, mixed, object, string, type InferType, type ObjectSchema } from "yup";
-import { documentTypes, type DocumentType, type User } from "@/types/domain";
+import { accountTypes, documentTypes, type AccountType, type DocumentType, type User } from "@/types/domain";
+import type { Currency } from "@/types/exchange";
 
 const email = string()
   .trim()
@@ -128,3 +129,27 @@ export const personalDataFormSchema = object({
 });
 
 export type PersonalDataFormValues = InferType<typeof personalDataFormSchema>;
+
+// Cuentas bancarias: se exige que el número sea solo dígitos.
+export const bankAccountSchema = object({
+  type: mixed<AccountType>()
+    .oneOf(accountTypes, "Selecciona un tipo de cuenta válido.")
+    .required("Selecciona el tipo de cuenta."),
+  bankId: string().required("Selecciona la entidad financiera."),
+  currency: mixed<Currency>()
+    .oneOf(["PEN", "USD"], "Selecciona una moneda válida.")
+    .required("Selecciona la moneda."),
+  accountNumber: string()
+    .trim()
+    .required("Ingresa el número de cuenta.")
+    .matches(/^\d+$/, {
+      message: "El número de cuenta solo admite dígitos.",
+      excludeEmptyString: true,
+    })
+    .min(10, "El número de cuenta debe tener al menos 10 dígitos.")
+    .max(20, "El número de cuenta no puede superar los 20 dígitos."),
+  alias: name.required("Ponle un nombre a tu cuenta."),
+  isMine: boolean().oneOf([true], "Debes declarar que la cuenta es tuya.").required(),
+});
+
+export type BankAccountFormValues = InferType<typeof bankAccountSchema>;

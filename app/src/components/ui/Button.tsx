@@ -28,12 +28,15 @@ export function Button({
   return (
     <Pressable
       disabled={disabled}
-      className={`w-full py-4 px-6 rounded-xl items-center justify-center ${containerStyles} ${className}`}
+      className={`w-full py-4 px-6 rounded-xl items-center justify-center ${containerStyles} ${className} h-[48px]`}
       {...props}
     >
+      {/* w-full + text-center en vez de dejar que Android mida el ancho del
+          texto: con fuentes personalizadas lo subestima y recorta palabras. */}
       <Text
         variant="b2-app/medium"
-        className={`uppercase tracking-wider ${textStyles}`}
+        numberOfLines={1}
+        className={`w-full text-center uppercase ${textStyles}`}
       >
         {title}
       </Text>

@@ -26,11 +26,12 @@ export function Highlight({
       {...props}
     >
       {/* Wrapper con text-* para heredar el token de color al ícono sin hardcodear hex */}
-      <Text variant="b3-app/regular" className={textStyle}>
+      <Text variant="b1-app/medium" className={textStyle}>
         <Ionicons name="information-circle-outline" size={20} />
       </Text>
 
       <Text
+        variant="b3-app/medium"
         className={`flex-1 font-['Montserrat'] text-[12px] leading-[15px] tracking-normal ${textStyle}`}
       >
         {children}

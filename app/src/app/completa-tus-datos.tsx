@@ -3,15 +3,17 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { FormScrollView } from "@/components/ui/FormScrollView";
 import { Highlight } from "@/components/ui/Highlight";
 import { Input } from "@/components/ui/Input";
 import { ErrorSheet } from "@/components/ui/ErrorSheet";
 import { Picker } from "@/components/ui/Picker";
+import { SelectField } from "@/components/ui/SelectField";
 import type { SelectOption } from "@/components/ui/Select";
 import { Text } from "@/components/ui/Text";
 import { useSessionStore } from "@/store/session";
@@ -42,32 +44,6 @@ function maskBirthDate(value: string) {
 }
 
 /** Campo con apariencia de input que abre un Picker. */
-function PickerField({
-  placeholder,
-  value,
-  onPress,
-}: {
-  placeholder: string;
-  value?: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      className="h-[44px] flex-row items-center justify-between rounded-control border border-gray-25 px-[16px]"
-    >
-      <Text
-        variant="b2-app/medium"
-        className={value ? "text-gray-60" : "text-gray-40"}
-        numberOfLines={1}
-      >
-        {value ?? placeholder}
-      </Text>
-      <Ionicons name="chevron-down" size={16} color="#686868" />
-    </Pressable>
-  );
-}
-
 export default function PersonalDataScreen() {
   const [openPicker, setOpenPicker] = useState<"document" | "previous" | null>(
     null,
@@ -139,10 +115,7 @@ export default function PersonalDataScreen() {
         </Pressable>
       </View>
 
-      <ScrollView
-        contentContainerClassName="px-gutter pb-gutter"
-        keyboardShouldPersistTaps="handled"
-      >
+      <FormScrollView contentContainerClassName="px-gutter pb-gutter">
         <Text
           variant="b1-app/regular"
           className="mt-[16px] text-center text-secondary"
@@ -182,7 +155,7 @@ export default function PersonalDataScreen() {
                 name="documentType"
                 render={({ field: { value } }) => (
                   <View className="w-[120px]">
-                    <PickerField
+                    <SelectField
                       placeholder="Tipo"
                       value={value}
                       onPress={() => setOpenPicker("document")}
@@ -271,7 +244,7 @@ export default function PersonalDataScreen() {
                 <Text variant="b2-app/medium" className="text-gray-60">
                   ¿Donde cambiabas antes? (Opcional)
                 </Text>
-                <PickerField
+                <SelectField
                   placeholder="Último lugar de cambio"
                   value={
                     PREVIOUS_EXCHANGE_OPTIONS.find(
@@ -330,7 +303,7 @@ export default function PersonalDataScreen() {
             className="mt-[16px]"
           />
         </View>
-      </ScrollView>
+      </FormScrollView>
 
       <ErrorSheet
         visible={Boolean(globalError)}

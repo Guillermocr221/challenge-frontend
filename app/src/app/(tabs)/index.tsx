@@ -1,18 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
+import { FormScrollView } from "@/components/ui/FormScrollView";
 import { Logo } from "@/components/ui/Logo";
 import { StarIcon } from "@/components/ui/icons";
 import { Text } from "@/components/ui/Text";
+import { couponBonus, normalizeCoupon } from "@/mocks/coupons";
 import { calculate } from "@/services/exchange";
 import { useExchangeStore } from "@/store/exchange";
+import { useTransactionStore } from "@/store/transaction";
 import type { CalculateResponse, Currency } from "@/types/exchange";
+import { CURRENCY_LABEL, formatRate } from "@/utils/format";
 
 const DEBOUNCE_MS = 400;
-const CURRENCY_LABEL: Record<Currency, string> = { USD: "Dólares", PEN: "Soles" };
 const COLOR_SECONDARY = "#060F26";
 
 /** Compra: el usuario envía dólares. Venta: el usuario envía soles. */
@@ -24,8 +28,12 @@ function currenciesFor(mode: Mode): { origin: Currency; destination: Currency } 
     : { origin: "PEN", destination: "USD" };
 }
 
-function formatRate(value: number | null) {
-  return value === null ? "—" : value.toFixed(3);
+/**
+ * El cupón sólo mejora la tasa; el monto destino se recalcula con la misma
+ * regla que usa el API (compra: monto x tasa, venta: monto / tasa).
+ */
+function convert(amount: number, rate: number, mode: Mode) {
+  return mode === "buy" ? amount * rate : amount / rate;
 }
 
 function AmountRow({
@@ -77,13 +85,19 @@ function AmountRow({
 }
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   const rate = useExchangeStore((state) => state.rate);
   const rateStatus = useExchangeStore((state) => state.status);
   const fetchRate = useExchangeStore((state) => state.fetchRate);
+  const startDraft = useTransactionStore((state) => state.startDraft);
 
   const [mode, setMode] = useState<Mode>("buy");
   const [amount, setAmount] = useState("");
   const [coupon, setCoupon] = useState("");
+  /** Cupón ya validado y aplicado (null si no hay ninguno). */
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; bonus: number } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
   const [result, setResult] = useState<CalculateResponse | null>(null);
   const [isCalculating, setIsCalculating] = useState(false);
   const [calculationError, setCalculationError] = useState<string | null>(null);
@@ -94,7 +108,7 @@ export default function HomeScreen() {
     fetchRate();
   }, [fetchRate]);
 
-  // N26: cálculo en tiempo real con debounce; se cancela al volver a escribir.
+  // Cálculo en tiempo real con debounce; se cancela al volver a escribir.
   useEffect(() => {
     const parsedAmount = Number(amount);
 
@@ -131,14 +145,55 @@ export default function HomeScreen() {
     };
   }, [amount, origin, destination]);
 
-  const received = result ? result.exchange.toFixed(2) : "";
+  const baseRate = result?.rate ?? null;
+  const effectiveRate =
+    baseRate === null ? null : baseRate + (appliedCoupon?.bonus ?? 0);
+  const destinationAmount =
+    result && effectiveRate !== null
+      ? appliedCoupon
+        ? convert(Number(amount), effectiveRate, mode)
+        : result.exchange
+      : null;
+  const received = destinationAmount === null ? "" : destinationAmount.toFixed(2);
+
+  function applyCoupon() {
+    const code = normalizeCoupon(coupon);
+    if (!code) {
+      setAppliedCoupon(null);
+      setCouponError(null);
+      return;
+    }
+
+    const bonus = couponBonus(code);
+    if (bonus === null) {
+      setAppliedCoupon(null);
+      setCouponError("El cupón ingresado no es válido.");
+      return;
+    }
+
+    setAppliedCoupon({ code, bonus });
+    setCouponError(null);
+  }
+
+  function startOperation() {
+    if (!result || effectiveRate === null || destinationAmount === null) return;
+
+    startDraft({
+      originCurrency: origin,
+      destinationCurrency: destination,
+      originAmount: Number(amount),
+      destinationAmount,
+      rate: effectiveRate,
+      baseRate: result.rate,
+      coupon: appliedCoupon?.code ?? null,
+    });
+
+    router.push("/(operacion)/completa-los-datos");
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-gray-10">
-      <ScrollView
-        contentContainerClassName="min-h-full flex-grow items-center justify-evenly px-gutter"
-        keyboardShouldPersistTaps="handled"
-      >
+      <FormScrollView contentContainerClassName=" flex-grow items-center justify-evenly px-gutter">
         <Logo style={{ width: 150, height: 36, marginVertical: 24 }} />
 
         <View className="w-[340px]">
@@ -159,7 +214,10 @@ export default function HomeScreen() {
                 >
                   <Text
                     variant="b3-app/bold"
-                    className={isActive ? "text-white" : "text-gray-40"}
+                    numberOfLines={1}
+                    className={`w-full text-center ${
+                      isActive ? "text-white" : "text-gray-40"
+                    }`}
                   >
                     {`${label}: ${formatRate(value)}`}
                   </Text>
@@ -248,12 +306,27 @@ export default function HomeScreen() {
                 style={{ outlineWidth: 0, outlineStyle: "none" } as never}
                 underlineColorAndroid="transparent"
               />
-              <Pressable className="w-[88px] items-center justify-center bg-secondary">
+              <Pressable
+                onPress={applyCoupon}
+                className="w-[88px] items-center justify-center bg-secondary"
+              >
                 <Text variant="b3-app/bold" className="text-white">
                   APLICAR
                 </Text>
               </Pressable>
             </View>
+
+            {couponError && (
+              <Text variant="b3-app/semibold" className="text-warning">
+                {couponError}
+              </Text>
+            )}
+
+            {appliedCoupon && (
+              <Text variant="b3-app/semibold" className="text-success">
+                {`Cupón ${appliedCoupon.code} aplicado: tu tipo de cambio mejoró a ${formatRate(effectiveRate)}.`}
+              </Text>
+            )}
 
             {/* Tipo de cambio preferencial */}
             <View className="flex-row items-center gap-[8px]">
@@ -273,12 +346,10 @@ export default function HomeScreen() {
             title="INICIAR OPERACIÓN"
             disabled={!result}
             className="mt-[24px]"
-            onPress={() => {
-              
-            }}
+            onPress={startOperation}
           />
         </View>
-      </ScrollView>
+      </FormScrollView>
     </SafeAreaView>
   );
 }
