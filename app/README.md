@@ -4,7 +4,7 @@ Desarrollar una aplicación móvil de cambio de divisas con autenticación, sigu
 
 > Las APIs, mocks, manejo de errores, instrucciones de entrega y criterios de evaluación se encuentran en el [README principal](../README.md).
 
-> **Cómo ejecutar el proyecto:** [Puesta en marcha](#-puesta-en-marcha) · [Generación del APK](#-generación-del-apk)
+> **Atajos:** [Puesta en marcha](#-puesta-en-marcha) · [Decisiones técnicas](#-decisiones-técnicas) · [Estructura del proyecto](#-estructura-del-proyecto) · [Descargar el APK](#-descarga-y-generación-del-apk)
 
 ## 🔧 Stack tecnológico
 
@@ -157,11 +157,89 @@ Cupones válidos en la calculadora (simulados): `MICASA21` y `KAMBISTA10`. Cualq
 
 ---
 
-# 📦 Generación del APK
+# 🧭 Decisiones técnicas
+
+## El stack, y por qué
+
+| Decisión | Por qué |
+|----------|---------|
+| **Expo Router** | Rutas por archivo. Los grupos `(tabs)` y `(operacion)` separan el bottom bar del flujo de la operación sin montar navegadores a mano, y `typedRoutes` hace que un `router.push` a una ruta que no existe falle en compilación. |
+| **NativeWind** | Los colores, tipografías, tamaños y radios del Figma viven en `tailwind.config.js` como tokens (`secondary`, `b2-app`, `rounded-card`, `gray-25`). Ninguna pantalla repite un hex, y un cambio de diseño se hace en un archivo. |
+| **Zustand** | Cuatro stores pequeños con `create` plano: `session`, `exchange`, `transaction` y `accounts`.  |
+| **React Hook Form + Yup** | `mode: "onChange"` es lo que da la validación en tiempo real. Los esquemas de Yup concentran las reglas (DNI 8 dígitos, CE 9, pasaporte 8–15, mayoría de edad, cuenta solo dígitos) fuera de los componentes, y `InferType` deriva de ellos los tipos del formulario: una sola fuente de verdad. |
+| **Axios** | Un único cliente en `services/apiClient.ts` con `baseURL` y `timeout`. Las pantallas no conocen URLs. |
+| **TypeScript estricto + alias `@/*`** | `strict: true` y rutas absolutas en lugar de `../../..`. Props de componentes siempre tipadas. |
+| **Variantes en `Text`** | `<Text variant="b2-app/bold">` en vez de repetir `font-montserrat-bold text-b2-app` en cada pantalla. El `className` que recibe se concatena al final, así que una variante se puede sobrescribir cuando hace falta. |
+
+## La calculadora en tiempo real
+
+Cada tecla dispararía una petición a `/calculates`, y las respuestas pueden llegar desordenadas: la del monto viejo después de la del nuevo, dejando en pantalla un número que no corresponde a lo escrito.
+
+La solución son dos piezas en `(tabs)/index.tsx`: un **debounce de 400 ms**, que agrupa la ráfaga de teclas en una sola petición, y un **`AbortController`** que cancela la anterior cuando el monto vuelve a cambiar. Al desmontar se aborta también, para no escribir estado en un componente que ya no está.
+
+## Un solo contrato de error para el mock y para el API
+
+El reto define `APIError` y no entrega endpoints de login ni de registro. En lugar de inventar un formato distinto para los mocks, `utils/apiError.ts` expone `createApiError`, `isApiError` (como type guard) y `toApiError`, y **los mocks rechazan con la misma forma que el API real**.
+
+La consecuencia práctica: la UI tiene un solo camino de error. `ErrorSheet` muestra igual un `DUPLICATE_DNI` del mock que un fallo de red de Axios, y si mañana login tuviera endpoint de verdad, no habría que tocar ninguna pantalla.
+
+Los mocks viven en `services/` con la firma que tendría el servicio real —asíncronos, con 800 ms de latencia simulada— precisamente para que sustituirlos sea cambiar el cuerpo de la función.
+
+## Estado en memoria, a propósito
+
+No hay `AsyncStorage`: al recargar la app se vuelve al login. El reto pide estado global para la transacción y las tasas, no persistencia.
+
+Es el primer pendiente conocido, forma de resolver: `persist` de Zustand sobre `session` y `accounts`.
+
+## Alcance de las pantallas
+
+El bottom bar muestra cinco tabs porque así está en el Figma, pero el reto solo entrega diseño para **Inicio** y **Cuentas**. *Historial*, *Koinks* y *Perfil* quedan como placeholders.
+
+El cupón de la calculadora tampoco tiene API. Está simulado y aislado en `mocks/coupons.ts` —`MICASA21` y `KAMBISTA10` suman un delta a la tasa, y el monto destino se recalcula con la misma regla que usa el API— para que quede claro de un vistazo qué parte es simulación.
+
+---
+
+# 📁 Estructura del proyecto
+
+```
+src/
+├── app/                        Rutas (Expo Router: un archivo = una pantalla)
+│   ├── _layout.tsx             Fuentes, splash y guard de sesión
+│   ├── login.tsx
+│   ├── completa-tus-datos.tsx  Registro de datos personales
+│   ├── registro-exitoso.tsx
+│   ├── agregar-cuenta.tsx      Compartida por el tab Cuentas y por el flujo
+│   ├── (tabs)/                 Bottom bar: Inicio, Cuentas, Historial, Koinks, Perfil
+│   └── (operacion)/            Flujo de la operación, en cuatro pasos
+├── components/
+│   ├── ui/                     Reutilizables: Button, Input, Text, Picker, Card…
+│   └── accounts/               Formulario y hoja de "agregar cuenta"
+├── services/                   apiClient (Axios) + exchange, auth y transactions
+├── store/                      Zustand: session, exchange, transaction, accounts
+├── mocks/                      Bancos, orígenes de fondos, cuentas de Kambista, cupones
+├── types/                      api, domain y exchange
+└── utils/                      validation (Yup), apiError, format y routes
+```
+
+La división es por capas, no por features: con cuatro módulos y pantallas que comparten componentes y stores, agrupar por feature habría dejado carpetas de un archivo y un `shared/` donde acabaría casi todo.
+
+---
+
+# 📦 Descarga y generación del APK
+
+## Descarga directa
+
+[**Descargar el APK**](https://github.com/Guillermocr221/challenge-frontend/releases/latest) — Release de GitHub. Requiere Android 7.0 o superior.
+
+Enlace alternativo, directo al artefacto del build: [APK en EAS](https://expo.dev/artifacts/eas/Qe6NoJiLJQT4c7O9fFPrPzqcRkrWrEX5lf833oaMRLU.apk)
+
+Al instalarlo, Android pedirá permiso para *instalar apps de origen desconocido*.
+
+## Reconstruirlo desde cero
 
 El APK se construye con [EAS Build](https://docs.expo.dev/build/introduction/), en la nube, sin necesidad de tener instalados Android Studio ni el JDK.
 
-## Requisitos
+### Requisitos
 
 1. Una [cuenta de Expo](https://expo.dev/signup) (gratuita).
 2. EAS CLI:
@@ -172,7 +250,7 @@ El APK se construye con [EAS Build](https://docs.expo.dev/build/introduction/), 
 
    O usarlo sin instalar nada con `npx eas-cli@latest` en lugar de `eas`.
 
-## Pasos
+### Pasos
 
 ```bash
 cd app
@@ -191,7 +269,7 @@ La versión del build sale de `app.json` (`expo.version`), porque `eas.json` dec
 
 Al terminar, EAS imprime la URL de descarga del APK. También queda en [expo.dev](https://expo.dev) → el proyecto → **Builds**.
 
-## Instalar el APK en un teléfono
+### Instalar el APK en un teléfono
 
 - **Desde el teléfono** — abrir la URL de descarga en el navegador, descargar el archivo y abrirlo. Android pedirá permiso para *instalar apps de origen desconocido*.
 - **Por cable** — con el teléfono en modo depuración:
@@ -200,7 +278,7 @@ Al terminar, EAS imprime la URL de descarga del APK. También queda en [expo.dev
   adb install ruta/al/archivo.apk
   ```
 
-## Build local (opcional)
+### Build local (opcional)
 
 Si la cola de EAS está lenta, el mismo APK se puede construir en la máquina:
 
