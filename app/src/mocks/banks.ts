@@ -1,4 +1,4 @@
-import type { SelectOption } from "@/components/ui/Select";
+import type { SelectOption } from "@/components/ui/types";
 import type { Bank } from "@/types/domain";
 
 import bankAccounts from "@/mocks/bankAccounts.json";

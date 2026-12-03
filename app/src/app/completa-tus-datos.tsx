@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/Input";
 import { ErrorSheet } from "@/components/ui/ErrorSheet";
 import { Picker } from "@/components/ui/Picker";
 import { SelectField } from "@/components/ui/SelectField";
-import type { SelectOption } from "@/components/ui/Select";
+import type { SelectOption } from "@/components/ui/types";
 import { Text } from "@/components/ui/Text";
 import { useSessionStore } from "@/store/session";
 import type { APIError } from "@/types/api";

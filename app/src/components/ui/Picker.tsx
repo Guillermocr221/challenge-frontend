@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/Text';
-import type { SelectOption } from '@/components/ui/Select';
+import type { SelectOption } from '@/components/ui/types';
 
 interface PickerProps {
   visible: boolean;

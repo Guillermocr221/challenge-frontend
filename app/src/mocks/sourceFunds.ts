@@ -1,4 +1,4 @@
-import type { SelectOption } from "@/components/ui/Select";
+import type { SelectOption } from "@/components/ui/types";
 
 import sourceFunds from "@/mocks/sourceFunds.json";
 
