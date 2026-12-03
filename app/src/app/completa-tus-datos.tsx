@@ -264,11 +264,11 @@ export default function PersonalDataScreen() {
               name="acceptTerms"
               render={({ field: { onChange, value } }) => (
                 <Checkbox checked={value} onChange={onChange}>
-                  <Text variant="b3-app/medium" className="flex-1 text-gray-60">
+                  <Text variant="b3-app/medium" className="flex-1 text-secondary">
                     He leído y acepto los{" "}
                     <Text
                       variant="b3-app/semibold"
-                      className="text-secondary underline"
+                      className="text-secondary underline "
                     >
                       Términos y condiciones
                     </Text>
@@ -282,7 +282,7 @@ export default function PersonalDataScreen() {
               name="acceptPrivacy"
               render={({ field: { onChange, value } }) => (
                 <Checkbox checked={value} onChange={onChange}>
-                  <Text variant="b3-app/medium" className="flex-1 text-gray-60">
+                  <Text variant="b3-app/medium" className="flex-1 text-secondary">
                     Acepto de manera expresa e informada la{" "}
                     <Text
                       variant="b3-app/semibold"
